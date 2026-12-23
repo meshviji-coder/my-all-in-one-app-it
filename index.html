@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>என் ஆல்-இன்-ஒன் ஆப்</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { font-size: 20px; }
+
+    .container { padding: 16px; max-width: 600px; margin: auto; }
+    .tab-content { display: none; animation: fadeIn 0.25s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .card h3 { color: var(--primary); margin-bottom: 8px; font-size: 17px; }
+    .card p { font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    .tag {
+      display: inline-block;
+      background: #E0E7FF;
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .search-box, .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #D1D5DB;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      background: #fff;
+    }
+    .search-box:focus, .input-field:focus { border-color: var(--primary); }
+
+    .img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .img-grid img { width: 100%; border-radius: 8px; height: 120px; object-fit: cover; background: #ddd; }
+    audio, video { width: 100%; margin-top: 8px; border-radius: 8px; }
+
+    .calc-display {
+      width: 100%;
+      padding: 12px;
+      font-size: 22px;
+      text-align: right;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #F9FAFB;
+    }
+    .calc-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calc-buttons button {
+      padding: 14px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #E5E7EB;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .calc-buttons button.op { background: var(--primary); color: white; }
+    .calc-buttons button.eq { background: #10B981; color: white; grid-column: span 2; }
+    .calc-buttons button.clr { background: #EF4444; color: white; }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 10px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-top: 4px;
+      resize: vertical;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-right: 6px;
+      font-size: 14px;
+    }
+    .btn.secondary { background: #6B7280; }
+    .note-item {
+      border-top: 1px solid #E5E7EB;
+      padding-top: 10px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .note-item button {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+      z-index: 100;
+    }
+    .nav-item { text-align: center; color: var(--muted); font-size: 12px; cursor: pointer; flex: 1; }
+    .nav-item span { display: block; font-size: 20px; margin-bottom: 2px; }
+    .nav-item.active { color: var(--primary); font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✨ என் ஆல்-இன்-ஒன் ஆப்</h1>
+  </header>
+
+  <div class="container">
+    <!-- 1. புத்தகம் -->
+    <div id="books" class="tab-content active">
+      <h2 style="margin-bottom: 12px; font-size: 18px;">📚 புத்தகங்கள் & படைப்புகள்</h2>
+
+      <div class="card">
+        <h3>➕ புது படைப்பு சேர்</h3>
+        <input type="text" id="bookTag" class="input-field" placeholder="வகை (உதா: பழமொழி, குறள், பாடல்)">
+        <input type="text" id="bookTitle" class="input-field" placeholder="தலைப்பு">
+        <textarea id="bookBody" placeholder="உள்ளடக்கம் / வரிகள்..."></textarea>
+        <button class="btn" onclick="addBook()">சேர்</button>
+      </div>
+
+      <div id="booksList"></div>
+    </div>
+
+    <!-- 2. மீடியா -->
+    <div id="media" class="tab-content">
+      <h2 style="margin-bottom: 12px; font-size: 18px;">🎬 ஆடியோ, படங்கள் & வீடியோ</h2>
+
+      <div class="card searchable" data-title="ஆடியோ பாடல் இசை">
+        <span class="tag">ஆடியோ</span>
+        <h3>என் இசைத் தொகுப்பு</h3>
+        <input type="file" accept="audio/*" onchange="loadMedia(event, 'audioPlayer')">
+        <audio id="audioPlayer" controls></audio>
+      </div>
+
+      <div class="card searchable" data-title="படங்கள் கேலரி பிக்சர்ஸ்">
+        <span class="tag">படங்கள் (Gallery)</span>
+        <h3>புகைப்படத் தொகுப்பு</h3>
+        <input type="file" accept="image/*" multiple onchange="loadImages(event)">
+        <div class="img-grid" id="imgGrid">
+          <img src="https://picsum.photos/300/200?random=1" alt="படம் 1">
+          <img src="https://picsum.photos/300/200?random=2" alt="படம் 2">
+        </div>
+      </div>
+
+      <div class="card searchable" data-title="வீடியோ">
+        <span class="tag">வீடியோ</span>
+        <h3>வீடியோ சேகரிப்பு</h3>
+        <input type="file" accept="video/*" onchange="loadMedia(event, 'videoPlayer')">
+        <video id="videoPlayer" controls poster="https://picsum.photos/400/200?random=3"></video>
+      </div>
+    </div>
+
+    <!-- 3. சர்ச் -->
+    <div id="search" class="tab-content">
+      <h2 style="margin-bottom: 12px; font-size: 18px;">🔍 தேடல் (Search)</h2>
+      <input type="text" id="searchInput" class="search-box" placeholder="புத்தகம், பாடல், குறிப்பு தேடுங்க..." oninput="filterContent()">
+      <div id="searchResults">
+        <p style="color: var(--muted); text-align: center; font-size: 14px;">மேலே ஏதாவது வார்த்தையை டைப் செய்து தேடுங்கள்!</p>
+      </div>
+    </div>
+
+    <!-- 4. டூல்ஸ் -->
+    <div id="tools" class="tab-content">
+      <h2 style="margin-bottom: 12px; font-size: 18px;">🛠️ கருவிகள் (Tools)</h2>
+
+      <div class="card">
+        <h3>🧮 கால்குலேட்டர்</h3>
+        <input type="text" id="calcDisplay" class="calc-display" readonly placeholder="0">
+        <div class="calc-buttons">
+          <button class="clr" onclick="clearCalc()">C</button>
+          <button onclick="appendCalc('/')">÷</button>
+          <button onclick="appendCalc('*')">×</button>
+          <button onclick="backspace()">⌫</button>
+          <button onclick="appendCalc('7')">7</button>
+          <button onclick="appendCalc('8')">8</button>
+          <button onclick="appendCalc('9')">9</button>
+          <button class="op" onclick="appendCalc('-')">-</button>
+          <button onclick="appendCalc('4')">4</button>
+          <button onclick="appendCalc('5')">5</button>
+          <button onclick="appendCalc('6')">6</button>
+          <button class="op" onclick="appendCalc('+')">+</button>
+          <button onclick="appendCalc('1')">1</button>
+          <button onclick="appendCalc('2')">2</button>
+          <button onclick="appendCalc('3')">3</button>
+          <button onclick="appendCalc('.')">.</button>
+          <button onclick="appendCalc('0')" style="grid-column: span 2;">0</button>
+          <button class="eq" onclick="calculate()">=</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📝 விரைவு குறிப்புகள் (Notepad)</h3>
+        <textarea id="noteArea" placeholder="உங்க சிந்தனைகள் அல்லது வரிகளை இங்கே எழுதுங்க..."></textarea>
+        <button class="btn" onclick="saveNote()">சேமி (Save)</button>
+        <button class="btn secondary" onclick="clearNoteArea()">தெளிவுபடுத்து</button>
+        <span id="saveMsg" style="font-size: 12px; color: green; margin-left: 6px;"></span>
+        <div id="notesList"></div>
+      </div>
+
+      <div class="card">
+        <h3>💾 பேக்அப் (JSON)</h3>
+        <button class="btn" onclick="exportBackup()">டவுன்லோட்</button>
+        <button class="btn secondary" onclick="document.getElementById('importFile').click()">ரீஸ்டோர்</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="openTab('books', this)"><span>📚</span>புத்தகம்</div>
+    <div class="nav-item" onclick="openTab('media', this)"><span>🎬</span>மீடியா</div>
+    <div class="nav-item" onclick="openTab('search', this)"><span>🔍</span>சர்ச்</div>
+    <div class="nav-item" onclick="openTab('tools', this)"><span>🛠️</span>டூல்ஸ்</div>
+  </nav>
+
+  <script>
+    const BOOKS_KEY = 'myAppBooks_v1';
+    const NOTES_KEY = 'myAppNotes_v1';
+
+    const DEFAULT_BOOKS = [
+      { tag: 'பழமொழி', title: 'காலம் பொன் போன்றது', body: 'நேரத்தை வீணாக்காமல் சரியாகப் பயன்படுத்துபவர்களே வாழ்க்கையில் உயர்ந்த நிலையை அடைவார்கள்.' },
+      { tag: 'திருக்குறள்', title: 'கற்க கசடறக் கற்பவை...', body: 'கற்க வேண்டிய நூல்களைக் குற்றமறக் கற்க வேண்டும்; கற்ற பிறகு அதற்குத் தக்கபடி நடக்க வேண்டும்.' },
+      { tag: 'பாடல்', title: 'நம்பிக்கை ஒளி', body: 'இருண்ட வானில் ஒரு விடிவெள்ளி போல,\nநம் மனதில் என்றும் ஒரு நம்பிக்கை ஒளி!' }
+    ];
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function openTab(tabId, el) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function getBooks() {
+      try {
+        const raw = localStorage.getItem(BOOKS_KEY);
+        if (!raw) {
+          localStorage.setItem(BOOKS_KEY, JSON.stringify(DEFAULT_BOOKS));
+          return DEFAULT_BOOKS;
+        }
+        return JSON.parse(raw);
+      } catch { return DEFAULT_BOOKS; }
+    }
+
+    function renderBooks() {
+      const books = getBooks();
+      const list = document.getElementById('booksList');
+      list.innerHTML = books.map((b, i) => `
+        <div class="card">
+          <span class="tag">${escapeHtml(b.tag || 'படைப்பு')}</span>
+          <h3>${escapeHtml(b.title)}</h3>
+          <p>${escapeHtml(b.body)}</p>
+          <button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="deleteBook(${i})">நீக்கு</button>
+        </div>
+      `).join('');
+    }
+
+    function addBook() {
+      const tag = document.getElementById('bookTag').value.trim() || 'படைப்பு';
+      const title = document.getElementById('bookTitle').value.trim();
+      const body = document.getElementById('bookBody').value.trim();
+      if (!title || !body) return;
+      const books = getBooks();
+      books.unshift({ tag, title, body });
+      localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+      document.getElementById('bookTag').value = '';
+      document.getElementById('bookTitle').value = '';
+      document.getElementById('bookBody').value = '';
+      renderBooks();
+    }
+
+    function deleteBook(idx) {
+      const books = getBooks();
+      books.splice(idx, 1);
+      localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+      renderBooks();
+    }
+
+    function loadMedia(event, elementId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const el = document.getElementById(elementId);
+      el.src = URL.createObjectURL(file);
+    }
+
+    function loadImages(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const grid = document.getElementById('imgGrid');
+      grid.innerHTML = '';
+      files.forEach((file, i) => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = `படம் ${i + 1}`;
+        grid.appendChild(img);
+      });
+    }
+
+    function filterContent() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const resultsDiv = document.getElementById('searchResults');
+      if (!query) {
+        resultsDiv.innerHTML = '<p style="color: var(--muted); text-align: center; font-size: 14px;">மேலே ஏதாவது வார்த்தையை டைப் செய்து தேடுங்கள்!</p>';
+        return;
+      }
+
+      const matches = [];
+      getBooks().forEach(b => {
+        if (`${b.tag} ${b.title} ${b.body}`.toLowerCase().includes(query)) {
+          matches.push({ tag: b.tag || 'புத்தகம்', heading: b.title, body: b.body });
+        }
+      });
+
+      getNotes().forEach((n, idx) => {
+        if (n.toLowerCase().includes(query)) {
+          matches.push({ tag: 'குறிப்பு', heading: `குறிப்பு #${idx + 1}`, body: n });
+        }
+      });
+
+      document.querySelectorAll('#media .searchable').forEach(item => {
+        const title = item.getAttribute('data-title') || '';
+        const heading = item.querySelector('h3')?.textContent || '';
+        const tag = item.querySelector('.tag')?.textContent || '';
+        if (`${title} ${heading} ${tag}`.toLowerCase().includes(query)) {
+          matches.push({ tag, heading, body: 'மீடியா பிரிவில் உள்ளது.' });
+        }
+      });
+
+      if (!matches.length) {
+        resultsDiv.innerHTML = '<p style="color: #EF4444; text-align: center;">எந்தத் தகவலும் கிடைக்கவில்லை.</p>';
+        return;
+      }
+
+      resultsDiv.innerHTML = matches.map(m => `
+        <div class="card">
+          <span class="tag">${escapeHtml(m.tag)}</span>
+          <h3>${escapeHtml(m.heading)}</h3>
+          <p>${escapeHtml(m.body)}</p>
+        </div>
+      `).join('');
+    }
+
+    // Safe Calculator
+    const calcDisplay = document.getElementById('calcDisplay');
+    const ops = ['+', '-', '*', '/'];
+
+    function appendCalc(val) {
+      const cur = calcDisplay.value;
+      if (cur === 'Error') calcDisplay.value = '';
+      const last = calcDisplay.value.slice(-1);
+      if (ops.includes(val) && (!calcDisplay.value || ops.includes(last))) return;
+      calcDisplay.value += val;
+    }
+    function clearCalc() { calcDisplay.value = ''; }
+    function backspace() { calcDisplay.value = calcDisplay.value.slice(0, -1); }
+
+    function evalMath(expr) {
+      const tokens = expr.match(/(\d+(?:\.\d+)?|[+\-*/])/g);
+      if (!tokens || tokens.join('') !== expr) throw new Error('Invalid');
+      const nums = [parseFloat(tokens[0])];
+      const signs = [];
+      for (let i = 1; i < tokens.length; i += 2) {
+        const op = tokens[i];
+        const next = parseFloat(tokens[i + 1]);
+        if (Number.isNaN(next)) throw new Error('Invalid');
+        if (op === '*' || op === '/') {
+          const prev = nums.pop();
+          if (op === '/' && next === 0) throw new Error('DivZero');
+          nums.push(op === '*' ? prev * next : prev / next);
+        } else {
+          nums.push(next);
+          signs.push(op);
+        }
+      }
+      let result = nums[0];
+      signs.forEach((op, idx) => {
+        result = op === '+' ? result + nums[idx + 1] : result - nums[idx + 1];
+      });
+      return result;
+    }
+
+    function calculate() {
+      try {
+        if (!calcDisplay.value) return;
+        const out = evalMath(calcDisplay.value);
+        calcDisplay.value = Number.isFinite(out) ? String(out) : 'Error';
+      } catch {
+        calcDisplay.value = 'Error';
+      }
+    }
+
+    // Multi-note LocalStorage
+    const noteArea = document.getElementById('noteArea');
+    const notesList = document.getElementById('notesList');
+
+    function getNotes() {
+      try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function renderNotes() {
+      const notes = getNotes();
+      if (!notes.length) {
+        notesList.innerHTML = '<p style="color: var(--muted); font-size: 13px; margin-top: 10px;">சேமிக்கப்பட்ட குறிப்புகள் இல்லை.</p>';
+        return;
+      }
+      notesList.innerHTML = notes.map((text, idx) => `
+        <div class="note-item">
+          <div style="white-space: pre-wrap; font-size: 14px;">${escapeHtml(text)}</div>
+          <button onclick="deleteNote(${idx})">நீக்கு</button>
+        </div>
+      `).join('');
+    }
+
+    function saveNote() {
+      const text = noteArea.value.trim();
+      if (!text) return;
+      const notes = getNotes();
+      notes.unshift(text);
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      noteArea.value = '';
+      renderNotes();
+      const msg = document.getElementById('saveMsg');
+      msg.textContent = 'சேமிக்கப்பட்டது! ✅';
+      setTimeout(() => { msg.textContent = ''; }, 2000);
+    }
+
+    function clearNoteArea() { noteArea.value = ''; }
+    function deleteNote(idx) {
+      const notes = getNotes();
+      notes.splice(idx, 1);
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      renderNotes();
+    }
+
+    function exportBackup() {
+      const data = { books: getBooks(), notes: getNotes() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-all-in-one-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.books)) localStorage.setItem(BOOKS_KEY, JSON.stringify(data.books));
+          if (Array.isArray(data.notes)) localStorage.setItem(NOTES_KEY, JSON.stringify(data.notes));
+          renderBooks();
+          renderNotes();
+        } catch {
+          alert('சரியான JSON பேக்அப் ஃபைல் இல்லை.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderBooks();
+    renderNotes();
+  </script>
+</body>
+</html>
+
+
+
